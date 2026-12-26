@@ -1,31 +1,15 @@
 # Arquitetura do Sistema
 
 ## Visão Geral
-A arquitetura do sistema é composta por:
-- Backend (Node.js ou Python)
-- WhatsApp Business API
-- Servidor dedicado
-- Banco de Dados
-- Webhook
-- Integração com ERP (futuro)
+O sistema opera em arquitetura conteinerizada (Docker), separando a API de processamento, o banco de dados relacional e o painel web administrativo.
 
-## Backend
-Responsável por:
-- Lógica do bot
-- Processamento de mensagens
-- Roteamento por setor e região
-- Bloqueio de duplicidade
-- Coleta de dados
-
-## Banco de Dados
-Armazena:
-- Clientes
-- Atendimentos
-- Histórico
-- Orçamentos
-- Logs
-
-## Integrações
-- API Meta
-- E-mail
-- ERP
+```text
+[ Cliente (WhatsApp) ]
+          │
+          ▼ (HTTPS POST /webhook)
+[ Nginx / SSL ] ──► [ API Node.js + Fastify (Docker) ] ◄──► [ PostgreSQL 16 (Volume Persistente) ]
+                            │              │
+                            │              ├──► [ Painel Web React + Vite (JWT) ]
+                            │              └──► [ Integração ERP (GestãoClick) ]
+                            ▼
+              [ Modo Proxy (WhatsApp do Consultor) ]
